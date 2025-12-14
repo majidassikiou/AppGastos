@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App de gastos</title>
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💰</text></svg>">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>App de gastos</h1>
+            <div class="header-actions">
+                <button class="btn btn-secondary" onclick="openModal('modalAjustes')"><i class="fas fa-cog"></i>
+                    Ajustes</button>
+                <button class="btn btn-white" onclick="openModal('modalCategoria')"><i class="fas fa-plus-circle"></i>
+                    Nueva categoría</button>
+            </div>
+        </header>
+
+        <section class="summary-panel">
+            <div class="summary-header">
+                <h2 id="resumenTitulo">Resumen</h2>
+            </div>
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <div>
+                        <div class="summary-label">Total gastado</div>
+                        <div class="summary-value" id="totalGastado">0,00€</div>
+                        <div class="summary-subtext" id="totalLimite">de 0,00€ límite</div>
+                    </div>
+                </div>
+                <div class="summary-item">
+                    <div>
+                        <div class="summary-label">Porcentaje utilizado</div>
+                        <div class="summary-value" id="porcentajeTotal">0,0%</div>
+                        <div class="summary-subtext">del presupuesto total</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="cards-grid" id="categoriasContainer"></div>
+    </div>
+
+    <div id="modalCategoria" class="modal">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 class="modal-title">Nueva categoría</h3>
+                <button class="modal-close" onclick="closeModal('modalCategoria')"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="formCrearCategoria" autocomplete="off" onsubmit="crearCategoria(event)">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label" for="titulo">Nombre de la categoría</label>
+                        <input type="text" name="titulo" id="titulo" class="form-control" required
+                            placeholder="Ej: Comida, Transporte, Ocio..." maxlength="14">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="limite">Límite mensual (€)</label>
+                        <input type="number" name="limite" id="limite" step="0.01" min="0" class="form-control" required
+                            placeholder="300,00 €">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Icono</label>
+                        <div class="icon-selector" id="iconSelector"></div>
+                        <input type="hidden" name="icono" id="iconInput" value="fa-shopping-cart" required>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="submit" class="modal-action-btn primary"><i class="fas fa-check"></i> Crear
+                            categoría</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modalEditarCategoria" class="modal">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 class="modal-title">Editar categoría</h3>
+                <button class="modal-close" onclick="closeModal('modalEditarCategoria')"><i
+                        class="fas fa-times"></i></button>
+            </div>
+            <form id="formEditarCategoria" autocomplete="off" onsubmit="editarCategoria(event)">
+                <input type="hidden" name="editar_id" id="editarId">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label" for="editarTitulo">Nombre de la categoría</label>
+                        <input type="text" name="titulo" id="editarTitulo" class="form-control" required maxlength="14">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="editarLimite">Límite mensual (€)</label>
+                        <input type="number" name="limite" id="editarLimite" step="0.01" min="0" class="form-control"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Icono</label>
+                        <div class="icon-selector" id="iconSelectorEditar"></div>
+                        <input type="hidden" name="icono" id="iconInputEditar" required>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="submit" class="modal-action-btn primary"><i class="fas fa-save"></i> Guardar
+                            cambios</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modalAjustes" class="modal">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 class="modal-title">Ajustes</h3>
+                <button class="modal-close" onclick="closeModal('modalAjustes')"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="tabs-header">
+                <button class="tab-btn active" onclick="switchAjustesTab('tabFiltros')"><i class="fas fa-filter"></i>
+                    Filtros</button>
+                <button class="tab-btn" onclick="switchAjustesTab('tabCategorias')"><i class="fas fa-layer-group"></i>
+                    Categorías</button>
+                <button class="tab-btn" onclick="switchAjustesTab('tabDatos')"><i class="fas fa-database"></i>
+                    Datos</button>
+            </div>
+            <div class="modal-body">
+                <div id="tabFiltros" class="tab-content active">
+                    <div class="form-group">
+                        <p
+                            style="margin-bottom: 30px; color: var(--text-secondary); font-size: 0.9rem; padding-top: 10px;">
+                            Elige la fecha a visualizar.
+                        </p>
+                        <div class="filtro-group">
+                            <div class="filtro-item">
+                                <label class="filtro-label">Mes</label>
+                                <select id="filtroMes" class="filtro-select"></select>
+                            </div>
+                            <div class="filtro-item">
+                                <label class="filtro-label">Año</label>
+                                <select id="filtroAnio" class="filtro-select"></select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tabCategorias" class="tab-content">
+                    <div class="form-group">
+                        <p
+                            style="margin-bottom: 30px; color: var(--text-secondary); font-size: 0.9rem; padding-top: 10px;">
+                            Gestiona categorías: visibilidad, orden y eliminación.
+                        </p>
+                        <div id="contenedorCategoriasAjustes"
+                            style="overflow-y: auto; max-height: 375px; margin-bottom: 20px;"></div>
+                    </div>
+                </div>
+
+                <div id="tabDatos" class="tab-content">
+                    <div class="form-group">
+                        <p
+                            style="margin-bottom: 20px; color: var(--text-secondary); font-size: 0.9rem; padding-top: 10px;">
+                            Puedes descargar tus datos o importar un archivo previamente guardado.
+                        </p>
+                        <div class="data-actions">
+                            <button type="button" class="btn btn-secondary"
+                                style="width:100%; justify-content:center; padding: 15px;" onclick="exportarDatos()">
+                                <i class="fas fa-download"></i> Exportar copia de seguridad
+                            </button>
+
+                            <div style="border-top: 1px solid var(--border); margin: 10px 0;"></div>
+
+                            <p style="color: var(--danger); font-size: 0.85rem; margin-bottom: 5px;">
+                                <i class="fas fa-exclamation-triangle"></i> Importar sobrescribirá los datos actuales.
+                            </p>
+                            <button type="button" class="btn btn-white"
+                                style="width:100%; justify-content:center; padding: 15px;" onclick="importarDatos()">
+                                <i class="fas fa-file-import"></i> Importar copia de seguridad
+                            </button>
+                            <input type="file" id="inputImportar" accept=".json" style="display:none"
+                                onchange="procesarImportacion(this)">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <div class="modal-actions">
+                    <button type="button" class="modal-action-btn primary" id="guardarFiltrosBtn"
+                        onclick="guardarFiltros()">
+                        <i class="fas fa-save"></i> Guardar cambios
+                    </button>
+                    <button type="button" class="modal-action-btn primary" id="guardarAjustesBtn" style="display: none;"
+                        onclick="guardarAjustes()">
+                        <i class="fas fa-save"></i> Guardar cambios
+                    </button>
+                    <div id="dummyBtn" style="display:none; flex:1"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalHistorial" class="modal">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 class="modal-title" id="historialTitulo"></h3>
+                <button class="modal-close" onclick="closeModal('modalHistorial')"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="historial-container">
+                    <div class="historial-form-section">
+                        <form id="formAgregarGasto" autocomplete="off" onsubmit="agregarGasto(event)">
+                            <input type="hidden" name="categoria_id" id="historialCategoriaId">
+                            <input type="hidden" name="gasto_id" id="historialGastoId" value="">
+                            <div class="form-group">
+                                <label class="form-label" for="historialMonto">Monto (€)</label>
+                                <input type="number" name="monto" id="historialMonto" step="0.01" min="0.01"
+                                    class="form-control" required placeholder="0,00 €">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="historialFecha">Fecha</label>
+                                <div class="date-input-wrapper">
+                                    <input type="date" name="fecha" id="historialFecha" class="form-control" required>
+                                    <i class="fas fa-calendar-alt calendar-icon"></i>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="historialNota">Descripción</label>
+                                <input type="text" name="nota" id="historialNota" class="form-control" required
+                                    placeholder="Ej: Cena en restaurante, Gasolina...">
+                            </div>
+                            <div class="modal-actions">
+                                <button type="submit" class="modal-action-btn primary" id="historialSubmitBtn"><i
+                                        class="fas fa-check"></i> Registrar gasto</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="historial-list-section">
+                        <h4 class="historial-list-title"><i class="fas fa-history"></i> Historial de gastos</h4>
+                        <div class="transactions-list" id="historialLista"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+
+</html>
